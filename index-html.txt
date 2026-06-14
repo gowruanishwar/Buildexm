@@ -1,0 +1,550 @@
+import React, { useState, useEffect } from 'react';
+import { Menu, X, Moon, Sun, ChevronRight, Search, Filter, MapPin, Briefcase, Award, TrendingUp, Users, BookOpen, Zap, ArrowRight, Star, Play, ExternalLink, Check } from 'lucide-react';
+
+const Buildex = () => {
+const [currentPage, setCurrentPage] = useState('home');
+const [isDark, setIsDark] = useState(false);
+const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const [selectedCareer, setSelectedCareer] = useState(null);
+const [selectedRoadmap, setSelectedRoadmap] = useState(null);
+const [searchJobs, setSearchJobs] = useState('');
+const [jobFilters, setJobFilters] = useState({ type: 'all', remote: false });
+
+// Theme toggle
+const bgClass = isDark ? 'bg-slate-950' : 'bg-white';
+const textClass = isDark ? 'text-white' : 'text-slate-900';
+const cardClass = isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
+const mutedClass = isDark ? 'text-slate-400' : 'text-slate-600';
+
+// Navigation
+const navItems = [
+{ id: 'home', label: 'Home' },
+{ id: 'careers', label: 'Careers' },
+{ id: 'roadmaps', label: 'Learning Paths' },
+{ id: 'jobs', label: 'Jobs' },
+{ id: 'portfolio', label: 'Portfolio' },
+{ id: 'software', label: 'Software' },
+{ id: 'community', label: 'Community' },
+{ id: 'resources', label: 'Resources' },
+ ];
+
+// Career data
+const careers = [
+{ id: '3d-artist', name: '3D Artist', salary: '85K', demand: 'High', icon: '🎨', desc: 'Create 3D models, textures, and assets' },
+{ id: 'animator', name: 'Animator', salary: '95K', demand: 'Very High', icon: '▶️', desc: 'Bring characters and objects to life' },
+{ id: 'vfx-artist', name: 'VFX Artist', salary: '100K', demand: 'Very High', icon: '✨', desc: 'Create visual effects for film and games' },
+{ id: 'character-artist', name: 'Character Artist', salary: '92K', demand: 'High', icon: '🎭', desc: 'Design and sculpt realistic characters' },
+{ id: 'environment-artist', name: 'Environment Artist', salary: '88K', demand: 'High', icon: '🏗️', desc: 'Build immersive digital worlds' },
+{ id: 'motion-graphics', name: 'Motion Graphics', salary: '82K', demand: 'High', icon: '🎬', desc: 'Design animated graphics and titles' },
+{ id: 'compositor', name: 'Compositor', salary: '105K', demand: 'Very High', icon: '🎞️', desc: 'Combine layers to create final shots' },
+{ id: 'lighting-artist', name: 'Lighting Artist', salary: '90K', demand: 'Medium', icon: '💡', desc: 'Create mood and atmosphere with light' },
+ ];
+
+// Learning paths
+const roadmaps = [
+{
+id: 'animator',
+name: 'Animator Roadmap',
+stages: [
+{ level: 'Beginner', duration: '3 months', skills: ['Animation Principles', 'Basic Rigging', 'Blocking'], projects: ['Simple Walk Cycle', 'Bouncing Ball'] },
+{ level: 'Intermediate', duration: '3 months', skills: ['Character Animation', 'Facial Animation', 'Timing & Spacing'], projects: ['Character Walk', 'Dialogue Animation'] },
+{ level: 'Advanced', duration: '3 months', skills: ['Complex Motion', 'Fighting Choreography', 'Motion Capture'], projects: ['Action Sequence', 'Cinematic Short'] },
+{ level: 'Industry Ready', duration: '2 months', skills: ['Studio Pipeline', 'Industry Standards', 'Demo Reel'], projects: ['Professional Portfolio'] }
+]
+},
+{
+id: '3d-artist',
+name: '3D Artist Roadmap',
+stages: [
+{ level: 'Beginner', duration: '2 months', skills: ['Modeling Fundamentals', 'UV Mapping', 'Basic Texturing'], projects: ['Simple Props', 'Geometric Objects'] },
+{ level: 'Intermediate', duration: '3 months', skills: ['High Poly Sculpting', 'Baking Techniques', 'PBR Texturing'], projects: ['Character Head', 'Game Asset'] },
+{ level: 'Advanced', duration: '3 months', skills: ['Complex Characters', 'Advanced Materials', 'Optimization'], projects: ['Full Character', 'Environment Kit'] },
+{ level: 'Industry Ready', duration: '2 months', skills: ['Studio Workflow', 'Technical Optimization', 'Portfolio Building'], projects: ['Production Assets'] }
+]
+},
+{
+id: 'vfx-artist',
+name: 'VFX Artist Roadmap',
+stages: [
+{ level: 'Beginner', duration: '3 months', skills: ['Simulation Basics', 'Particle Systems', 'Dynamics'], projects: ['Fire Effect', 'Smoke Simulation'] },
+{ level: 'Intermediate', duration: '3 months', skills: ['Cloth Simulation', 'Fluid Dynamics', 'Advanced Particles'], projects: ['Destruction', 'Cloth Sim'] },
+{ level: 'Advanced', duration: '3 months', skills: ['Complex Fluids', 'Custom Tools', 'Performance'], projects: ['Major Explosion', 'Water Effects'] },
+{ level: 'Industry Ready', duration: '2 months', skills: ['Pipeline Integration', 'Client Work', 'Demo Reel'], projects: ['Commercial Work'] }
+]
+}
+];
+
+// Jobs data
+const jobs = [
+{ id: 1, title: 'Senior Animator', company: 'Pixar', location: 'Emeryville, CA', type: 'Full-time', remote: false, salary: '160K', level: 'Senior' },
+{ id: 2, title: 'Junior VFX Artist', company: 'ILM', location: 'San Francisco, CA', type: 'Full-time', remote: false, salary: '85K', level: 'Junior' },
+{ id: 3, title: 'Motion Graphics Designer', company: 'Apple', location: 'Remote', type: 'Full-time', remote: true, salary: '130K', level: 'Mid' },
+{ id: 4, title: '3D Character Artist', company: 'Unreal Games', location: 'Remote', type: 'Contract', remote: true, salary: '75K', level: 'Mid' },
+{ id: 5, title: 'Environment Artist', company: 'Disney Animation', location: 'Burbank, CA', type: 'Full-time', remote: false, salary: '110K', level: 'Mid' },
+{ id: 6, title: 'Compositor (Nuke)', company: 'Weta Digital', location: 'Wellington, NZ', type: 'Full-time', remote: false, salary: '125K', level: 'Senior' },
+{ id: 7, title: 'Houdini FX Artist', company: 'Double Negative', location: 'London, UK', type: 'Full-time', remote: true, salary: '105K', level: 'Mid' },
+{ id: 8, title: 'Technical Animator', company: 'Naughty Dog', location: 'Santa Monica, CA', type: 'Full-time', remote: false, salary: '150K', level: 'Senior' },
+ ];
+
+// Software
+const software = [
+{ id: 'blender', name: 'Blender', category: 'All-in-One', icon: '🎯', desc: 'Free, open-source 3D creation suite. Industry standard for modeling, animation, VFX, and rendering.' },
+{ id: 'maya', name: 'Autodesk Maya', category: 'Modeling/Animation', icon: '🎭', desc: 'Industry standard for character animation and modeling in film and games.' },
+{ id: 'houdini', name: 'Houdini', category: 'VFX/Simulation', icon: '⚡', desc: 'Procedural VFX and simulation tool. Essential for FX artists and technical work.' },
+{ id: 'nuke', name: 'Nuke', category: 'Compositing', icon: '🎞️', desc: 'Professional compositing software. Industry standard for post-production.' },
+{ id: 'ue', name: 'Unreal Engine', category: 'Game Engine', icon: '🎮', desc: 'Real-time rendering engine. Essential for game and virtual production.' },
+{ id: 'ae', name: 'After Effects', category: 'Motion Design', icon: '🎬', desc: 'Motion graphics and visual effects. Industry standard for 2D animation.' },
+{ id: 'substance', name: 'Substance 3D', category: 'Texturing', icon: '🎨', desc: 'Professional texturing and material creation. Essential for game assets.' },
+{ id: 'zbrush', name: 'ZBrush', category: 'Sculpting', icon: '🗿', desc: 'Digital sculpting software. Industry standard for character and creature design.' },
+ ];
+
+// Success stories
+const stories = [
+{ id: 1, name: 'Sarah Chen', role: 'Animator at Pixar', image: '👩‍💼', story: 'Started with YouTube tutorials, now leads animation teams at Pixar' },
+{ id: 2, name: 'Marcus Johnson', role: 'VFX Supervisor at ILM', image: '👨‍💼', story: 'Self-taught 3D artist became VFX supervisor in 5 years' },
+{ id: 3, name: 'Emma Rodriguez', role: 'Character TD at Disney', image: '👩‍🎨', story: 'Career switcher from graphic design to character TD at Disney Animation' },
+{ id: 4, name: 'James Liu', role: 'Game Art Lead at Riot', image: '👨‍🎮', story: 'College student to game art lead in 3 years through dedicated learning' },
+ ];
+
+// Render pages
+const renderHome = () => (
+<div className="min-h-screen">
+{/* Hero Section */}
+<section className={${bgClass} min-h-screen flex items-center justify-center px-4 relative overflow-hidden}&gt; {/* Animated background */} &lt;div className="absolute inset-0 opacity-20"&gt; &lt;div className={absolute top-20 left-20 w-96 h-96 ${isDark ? 'bg-blue-600' : 'bg-blue-400'} rounded-full filter blur-3xl opacity-40 animate-pulse}></div>
+<div className={absolute bottom-20 right-20 w-96 h-96 ${isDark ? 'bg-purple-600' : 'bg-purple-400'} rounded-full filter blur-3xl opacity-40 animate-pulse`}></div>
+</div>
+
+<div className="relative z-10 max-w-5xl mx-auto text-center">
+<div className={text-6xl md:text-7xl font-black mb-6${textClass} leading-tight}&gt; Build Your Career&lt;br /&gt;in Creative Industries &lt;/div&gt; &lt;p className={text-xl md:text-2xl mb-12 latex
+{mutedClass} max-w-3xl mx-auto`}&gt; Free, comprehensive platform to master animation, VFX, CGI, motion graphics, and game art. From beginner to employed professional in months. &lt;/p&gt; &lt;div className="flex flex-col sm:flex-row gap-4 justify-center"&gt; &lt;button onClick={() =&gt; setCurrentPage('careers')} className="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-105 transition-all duration-300" &gt; Explore Careers &lt;/button&gt; &lt;button onClick={() =&gt; setCurrentPage('roadmaps')} className={`px-8 py-4 
+
+{cardClass} border ${textClass} rounded-xl font-semibold hover:scale-105 transition-all duration-300}
+>
+Start Learning
+</button>
+</div>
+
+{/* Stats */}
+<div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20">
+{[
+{ label: 'Active Users', value: '50K+' },
+{ label: 'Learning Paths', value: '15+' },
+{ label: 'Job Listings', value: '2000+' },
+{ label: 'Success Rate', value: '89%' }
+ ].map((stat) => (
+<div key={stat.label} className={``${cardClass} border rounded-lg p-6}&gt; &lt;div className="text-3xl font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent"&gt;{stat.value}&lt;/div&gt; &lt;div className={text-sm ${mutedClass} mt-2}>{stat.label}</div>
+</div>
+))}
+</div>
+</div>
+</section>
+
+{/* Features Section */}
+<section className={${bgClass} py-24 px-4`}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h2 className={`text-5xl font-black mb-16 text-center $`{textClass}`}&gt;Why Buildex?&lt;/h2&gt; &lt;div className="grid md:grid-cols-3 gap-8"&gt; {[ { icon: &lt;BookOpen size={32} /&gt;, title: 'Structured Learning', desc: 'Comprehensive paths from beginner to industry-ready' }, { icon: &lt;Briefcase size={32} /&gt;, title: 'Real Job Board', desc: '2000+ positions from top studios worldwide' }, { icon: &lt;Users size={32} /&gt;, title: 'Community', desc: 'Connect with artists, collaborate, and share work' }, { icon: &lt;Award size={32} /&gt;, title: 'Portfolio Tools', desc: 'Build professional portfolios with real projects' }, { icon: &lt;TrendingUp size={32} /&gt;, title: 'Industry Insights', desc: 'Trends, salary data, and market demand' }, { icon: &lt;Zap size={32} /&gt;, title: 'Completely Free', desc: 'Premium education without the premium price' } ].map((feature, i) =&gt; ( &lt;div key={i} className={${cardClass} border rounded-2xl p-8 hover:shadow-lg transition-all duration-300 hover:-translate-y-1}&gt; &lt;div className="text-4xl mb-4 bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent"&gt;{feature.icon}&lt;/div&gt; &lt;h3 className={text-xl font-bold mb-3 ${textClass}}>{feature.title}</h3>
+<p className={mutedClass}>{feature.desc}</p>
+</div>
+))}
+</div>
+</div>
+</section>
+
+{/* CTA Section */}
+<section className={``${isDark ? 'bg-gradient-to-r from-blue-900 to-purple-900' : 'bg-gradient-to-r from-blue-100 to-purple-100'} py-20 px-4}&gt; &lt;div className="max-w-4xl mx-auto text-center"&gt; &lt;h2 className={text-4xl font-black mb-6 latex
+{textClass}`}&gt;Ready to Start Your Journey?&lt;/h2&gt; &lt;p className={`text-lg mb-8 
+
+{mutedClass}`}>Join thousands of artists building their careers with Buildex</p>
+<button
+onClick={() => setCurrentPage('careers')}
+className="px-8 py-4 bg-white text-blue-600 rounded-xl font-semibold hover:shadow-lg hover:scale-105 transition-all duration-300"
+>
+Get Started Now
+</button>
+</div>
+</section>
+</div>
+);
+
+const renderCareers = () => (
+<div className={${bgClass} min-h-screen pt-32 pb-20 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h1 className={text-5xl font-black mb-4 ${textClass}}>Explore Careers</h1>
+<p className={text-xl ${mutedClass} mb-12`}>Choose your path and discover what it takes to succeed</p>
+
+{selectedCareer ? (
+<div className={``${cardClass} border rounded-2xl p-8}&gt; &lt;button onClick={() =&gt; setSelectedCareer(null)} className={flex items-center gap-2 ${mutedClass} hover:text-blue-500 mb-6 transition-colors}
+>
+<ChevronRight size={20} className="rotate-180" /> Back to Careers
+</button>
+
+{careers.filter(c => c.id === selectedCareer).map(career => (
+<div key={career.id}>
+<div className="flex items-center gap-4 mb-8">
+<div className="text-6xl">{career.icon}</div>
+<div>
+<h2 className={text-4xl font-black${textClass}}&gt;{career.name}&lt;/h2&gt; &lt;div className="flex gap-6 mt-2"&gt; &lt;div&gt; &lt;div className={text-sm latex
+{mutedClass}`}&gt;Salary Range&lt;/div&gt; &lt;div className={`font-bold 
+
+{textClass}}&gt;{career.salary}&lt;/div&gt; &lt;/div&gt; &lt;div&gt; &lt;div className={text-sm latex
+{mutedClass}`}&gt;Demand&lt;/div&gt; &lt;div className={`font-bold 
+
+{textClass} text-green-500`}>{career.demand}</div>
+</div>
+</div>
+</div>
+</div>
+
+<div className="grid md:grid-cols-2 gap-8 mb-8">
+<div>
+<h3 className={text-xl font-bold mb-4 ${textClass}}&gt;Essential Skills&lt;/h3&gt; &lt;ul className="space-y-2"&gt; {['Fundamentals', 'Software Mastery', 'Creative Problem Solving', 'Technical Knowledge', 'Portfolio Building', 'Collaboration'].map((skill, i) =&gt; ( &lt;li key={i} className={flex items-center gap-2 ${mutedClass}}>
+<Check size={16} className="text-green-500" /> {skill}
+</li>
+))}
+</ul>
+</div>
+<div>
+<h3 className={text-xl font-bold mb-4 ${textClass}}&gt;Recommended Software&lt;/h3&gt; &lt;ul className="space-y-2"&gt; {['Blender', 'Maya', 'Nuke', 'Houdini', 'Unreal Engine', 'After Effects'].map((soft, i) =&gt; ( &lt;li key={i} className={flex items-center gap-2 ${mutedClass}}>
+<Check size={16} className="text-blue-500" /> {soft}
+</li>
+))}
+</ul>
+</div>
+</div>
+
+<button
+onClick={() => setCurrentPage('roadmaps')}
+className="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all duration-300"
+>
+View Learning Roadmap <ArrowRight className="inline ml-2" size={16} />
+</button>
+</div>
+))}
+</div>
+) : (
+<div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+{careers.map(career => (
+<button
+key={career.id}
+onClick={() => setSelectedCareer(career.id)}
+className={${cardClass} border rounded-xl p-6 text-left hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer} &gt; &lt;div className="text-5xl mb-3"&gt;{career.icon}&lt;/div&gt; &lt;h3 className={text-lg font-bold ${textClass} mb-1}>{career.name}</h3>
+<p className={text-sm ${mutedClass} mb-4}&gt;{career.desc}&lt;/p&gt; &lt;div className="flex justify-between text-sm"&gt; &lt;span className={``${mutedClass}}>{career.salary}</span>
+<span className="text-green-500 font-semibold">{career.demand}</span>
+</div>
+</button>
+))}
+</div>
+)}
+</div>
+</div>
+);
+
+const renderRoadmaps = () => (
+<div className={${bgClass} min-h-screen pt-32 pb-20 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h1 className={text-5xl font-black mb-4 ${textClass}}>Learning Roadmaps</h1>
+<p className={text-xl ${mutedClass} mb-12`}>Structured paths to become industry-ready</p>
+
+{selectedRoadmap ? (
+<div>
+<button
+onClick={() => setSelectedRoadmap(null)}
+className={flex items-center gap-2${mutedClass} hover:text-blue-500 mb-8 transition-colors`}
+>
+<ChevronRight size={20} className="rotate-180" /> Back to Roadmaps
+</button>
+
+{roadmaps.filter(r => r.id === selectedRoadmap).map(roadmap => (
+<div key={roadmap.id}>
+<h2 className={text-4xl font-black mb-12 ${textClass}}&gt;{roadmap.name}&lt;/h2&gt; &lt;div className="space-y-6"&gt; {roadmap.stages.map((stage, i) =&gt; ( &lt;div key={i} className={``${cardClass} border rounded-2xl p-8}>
+<div className="flex items-start gap-6">
+<div className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+<span className="text-2xl font-black text-white">{i + 1}</span>
+</div>
+<div className="flex-1">
+<div className="flex justify-between items-start mb-4">
+<div>
+<h3 className={text-2xl font-bold ${textClass}}&gt;{stage.level}&lt;/h3&gt; &lt;p className={``${mutedClass}}>Duration: {stage.duration}</p>
+</div>
+</div>
+<div className="grid md:grid-cols-2 gap-6">
+<div>
+<h4 className={font-bold ${textClass} mb-2}&gt;Skills to Learn&lt;/h4&gt; &lt;ul className="space-y-1"&gt; {stage.skills.map((skill, j) =&gt; ( &lt;li key={j} className={``${mutedClass}}>• {skill}</li>
+))}
+</ul>
+</div>
+<div>
+<h4 className={font-bold ${textClass} mb-2}&gt;Projects&lt;/h4&gt; &lt;ul className="space-y-1"&gt; {stage.projects.map((proj, j) =&gt; ( &lt;li key={j} className={``${mutedClass}}>• {proj}</li>
+))}
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+))}
+</div>
+</div>
+))}
+</div>
+) : (
+<div className="grid md:grid-cols-3 gap-8">
+{roadmaps.map(roadmap => (
+<button
+key={roadmap.id}
+onClick={() => setSelectedRoadmap(roadmap.id)}
+className={${cardClass} border rounded-2xl p-8 text-left hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group} &gt; &lt;div className="flex items-center justify-between mb-4"&gt; &lt;h3 className={text-xl font-bold ${textClass}}>{roadmap.name}</h3>
+<ChevronRight className="group-hover:translate-x-2 transition-transform" />
+</div>
+<div className={${mutedClass} mb-6}&gt; {roadmap.stages.length} stages • {roadmap.stages.reduce((acc, s) =&gt; { const months = parseInt(s.duration); return acc + months; }, 0)} months total &lt;/div&gt; &lt;div className="space-y-3"&gt; {roadmap.stages.map((stage, i) =&gt; ( &lt;div key={i} className="flex items-center gap-2"&gt; &lt;div className="w-2 h-2 rounded-full bg-blue-500"&gt;&lt;/div&gt; &lt;span className={text-sm ${mutedClass}}>{stage.level}</span>
+</div>
+))}
+</div>
+</button>
+))}
+</div>
+)}
+</div>
+</div>
+);
+
+const renderJobs = () => (
+<div className={${bgClass} min-h-screen pt-32 pb-20 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h1 className={text-5xl font-black mb-4 ${textClass}}>Job Board</h1>
+<p className={text-xl ${mutedClass} mb-8`}>2000+ positions from studios worldwide</p>
+
+{/* Search and filters */}
+<div className="grid md:grid-cols-3 gap-4 mb-8">
+<div className={${cardClass} border rounded-lg flex items-center px-4 py-3`}&gt; &lt;Search size={20} className={mutedClass} /&gt; &lt;input type="text" placeholder="Search jobs..." className={`flex-1 ml-3 bg-transparent outline-none $`{textClass}`} value={searchJobs} onChange={(e) =&gt; setSearchJobs(e.target.value)} /&gt; &lt;/div&gt; &lt;select className={${cardClass} border rounded-lg px-4 py-3 latex
+{textClass}`}&gt; &lt;option&gt;All Job Types&lt;/option&gt; &lt;option&gt;Full-time&lt;/option&gt; &lt;option&gt;Contract&lt;/option&gt; &lt;option&gt;Internship&lt;/option&gt; &lt;/select&gt; &lt;select className={`
+
+{cardClass} border rounded-lg px-4 py-3 ${textClass}}>
+<option>All Levels</option>
+<option>Junior</option>
+<option>Mid-level</option>
+<option>Senior</option>
+</select>
+</div>
+
+{/* Job listings */}
+<div className="space-y-4">
+{jobs.map(job => (
+<div key={job.id} className={${cardClass} border rounded-xl p-6 hover:shadow-lg transition-all duration-300 cursor-pointer`}&gt; &lt;div className="flex justify-between items-start mb-4"&gt; &lt;div&gt; &lt;h3 className={`text-xl font-bold $`{textClass}`}&gt;{job.title}&lt;/h3&gt; &lt;p className={${mutedClass}}&gt;{job.company}&lt;/p&gt; &lt;/div&gt; &lt;span className="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full"&gt; {job.salary} &lt;/span&gt; &lt;/div&gt; &lt;div className="flex flex-wrap gap-3"&gt; &lt;div className="flex items-center gap-2"&gt; &lt;MapPin size={16} className={mutedClass} /&gt; &lt;span className={text-sm latex
+{mutedClass}`}&gt;{job.location}&lt;/span&gt; &lt;/div&gt; &lt;div className="flex items-center gap-2"&gt; &lt;Briefcase size={16} className={mutedClass} /&gt; &lt;span className={`text-sm 
+
+{mutedClass}`}>{job.type}</span>
+</div>
+{job.remote && (
+<div className="text-sm font-semibold text-blue-500">Remote</div>
+)}
+</div>
+</div>
+))}
+</div>
+</div>
+</div>
+);
+
+const renderPortfolio = () => (
+<div className={${bgClass} min-h-screen pt-32 pb-20 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h1 className={text-5xl font-black mb-4 ${textClass}}>Portfolio Showcase</h1>
+<p className={text-xl ${mutedClass} mb-12`}>Build and share your professional work</p>
+
+<div className="grid md:grid-cols-3 gap-8">
+{[1, 2, 3, 4, 5, 6].map((i) => (
+<div key={i} className={${cardClass} border rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer`}&gt; &lt;div className={`h-48 $`{isDark ? 'bg-slate-800' : 'bg-slate-200'} flex items-center justify-center relative group`}&gt; &lt;Play size={48} className={${isDark ? 'text-slate-600' : 'text-slate-400'} group-hover:scale-110 transition-transform} /&gt; &lt;/div&gt; &lt;div className="p-6"&gt; &lt;h3 className={text-lg font-bold latex
+{textClass} mb-2`}&gt;Project {i}&lt;/h3&gt; &lt;p className={`text-sm 
+
+{mutedClass} mb-4`}>Character animation, rigging, compositing</p>
+<div className="flex gap-2">
+<div className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs rounded font-semibold">Animation</div>
+<div className="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 text-xs rounded font-semibold">3D</div>
+</div>
+</div>
+</div>
+))}
+</div>
+</div>
+</div>
+);
+
+const renderSoftware = () => (
+<div className={${bgClass} min-h-screen pt-32 pb-20 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h1 className={text-5xl font-black mb-4 ${textClass}}>Software Learning Center</h1>
+<p className={text-xl ${mutedClass} mb-12`}>Master industry-standard tools</p>
+
+{/* Featured: Blender */}
+<div className={${cardClass} border rounded-2xl p-8 mb-16`}&gt; &lt;div className="flex items-center gap-4 mb-6"&gt; &lt;div className="text-6xl"&gt;🎯&lt;/div&gt; &lt;div&gt; &lt;h2 className={`text-3xl font-black $`{textClass}`}&gt;Blender&lt;/h2&gt; &lt;p className={${mutedClass}}&gt;The industry-standard free 3D suite&lt;/p&gt; &lt;/div&gt; &lt;/div&gt; &lt;p className={${mutedClass} mb-6 text-lg}>
+Blender is a free and open-source 3D creation suite. It supports modeling, sculpting, texturing, animation, VFX, rendering, and motion tracking. Used by major studios worldwide.
+</p>
+<button className="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all duration-300">
+Start Blender Course
+</button>
+</div>
+
+{/* Other Software */}
+<h3 className={text-2xl font-bold${textClass} mb-6}&gt;Other Professional Tools&lt;/h3&gt; &lt;div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"&gt; {software.filter(s =&gt; s.id !== 'blender').map(soft =&gt; ( &lt;div key={soft.id} className={latex
+{cardClass} border rounded-xl p-6 hover:shadow-lg transition-all duration-300 cursor-pointer`}&gt; &lt;div className="text-5xl mb-3"&gt;{soft.icon}&lt;/div&gt; &lt;h4 className={`text-lg font-bold 
+
+{textClass} mb-1}&gt;{soft.name}&lt;/h4&gt; &lt;p className={text-xs latex
+{mutedClass} mb-3`}&gt;{soft.category}&lt;/p&gt; &lt;p className={`text-sm 
+
+{mutedClass}`}>{soft.desc}</p>
+</div>
+))}
+</div>
+</div>
+</div>
+);
+
+const renderCommunity = () => (
+<div className={${bgClass} min-h-screen pt-32 pb-20 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h1 className={text-5xl font-black mb-4 ${textClass}}>Community</h1>
+<p className={text-xl ${mutedClass} mb-12`}>Connect, collaborate, and grow with fellow artists</p>
+
+<div className="grid md:grid-cols-3 gap-8">
+{[
+{ title: 'Monthly Challenges', desc: 'Participate in themed challenges and build your portfolio', icon: '🏆' },
+{ title: 'Skill Showcase', desc: 'Share your work and get feedback from professionals', icon: '⭐' },
+{ title: 'Industry Discussions', desc: 'Connect with professionals and learn industry trends', icon: '💬' },
+{ title: 'Collaboration Hub', desc: 'Find collaborators for projects and learn together', icon: '🤝' },
+{ title: 'Mentorship Program', desc: 'Get guidance from experienced industry professionals', icon: '👨‍🏫' },
+{ title: 'Job Referrals', desc: 'Get referred to studios by community members', icon: '🎯' }
+ ].map((item, i) => (
+<div key={i} className={``${cardClass} border rounded-xl p-6 hover:shadow-lg transition-all duration-300}&gt; &lt;div className="text-4xl mb-3"&gt;{item.icon}&lt;/div&gt; &lt;h3 className={text-lg font-bold ${textClass} mb-2}>{item.title}</h3>
+<p className={mutedClass}>{item.desc}</p>
+</div>
+))}
+</div>
+
+{/* Success Stories */}
+<div className="mt-20">
+<h2 className={text-3xl font-black${textClass} mb-8}&gt;Success Stories&lt;/h2&gt; &lt;div className="grid md:grid-cols-2 gap-8"&gt; {stories.map(story =&gt; ( &lt;div key={story.id} className={latex
+{cardClass} border rounded-xl p-8 hover:shadow-lg transition-all duration-300`}&gt; &lt;div className="flex items-start gap-4 mb-4"&gt; &lt;div className="text-4xl"&gt;{story.image}&lt;/div&gt; &lt;div&gt; &lt;h3 className={`text-lg font-bold 
+
+{textClass}}&gt;{story.name}&lt;/h3&gt; &lt;p className={text-sm ${mutedClass}}>{story.role}</p>
+</div>
+</div>
+<p className={mutedClass}>{story.story}</p>
+</div>
+))}
+</div>
+</div>
+</div>
+</div>
+);
+
+const renderResources = () => (
+<div className={``${bgClass} min-h-screen pt-32 pb-20 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;h1 className={text-5xl font-black mb-4 latex
+{textClass}`}&gt;Resources&lt;/h1&gt; &lt;p className={`text-xl 
+
+{mutedClass} mb-12`}>Free guides, articles, and industry insights</p>
+
+<div className="grid md:grid-cols-2 gap-8">
+{[
+{ title: 'The Complete Guide to Building a VFX Reel', category: 'Portfolio', readTime: '12 min' },
+{ title: 'Salary Negotiation for Artists', category: 'Career', readTime: '8 min' },
+{ title: '2024 Animation Industry Trends', category: 'Industry Insights', readTime: '15 min' },
+{ title: 'Character Design Fundamentals', category: 'Skills', readTime: '20 min' },
+{ title: 'Getting Your First VFX Job', category: 'Career', readTime: '10 min' },
+{ title: 'Studio Pipeline Breakdown', category: 'Technical', readTime: '14 min' },
+{ title: 'Freelancing as a 3D Artist', category: 'Career', readTime: '11 min' },
+{ title: 'Interview Preparation Guide', category: 'Career', readTime: '9 min' }
+ ].map((resource, i) => (
+<div key={i} className={${cardClass} border rounded-xl p-6 hover:shadow-lg transition-all duration-300 group cursor-pointer}&gt; &lt;div className="flex justify-between items-start mb-4"&gt; &lt;span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-full"&gt; {resource.category} &lt;/span&gt; &lt;span className={text-sm ${mutedClass}}>{resource.readTime}</span>
+</div>
+<h3 className={text-lg font-bold ${textClass} mb-3 group-hover:text-blue-500 transition-colors`}>
+{resource.title}
+</h3>
+<div className="flex items-center text-blue-500 gap-2">
+Read Article <ExternalLink size={16} />
+</div>
+</div>
+))}
+</div>
+</div>
+</div>
+);
+
+// Main render
+return (
+<div className={${bgClass} $`{textClass} transition-colors duration-300`}&gt; {/* Navigation */} &lt;nav className={${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} border-b fixed w-full top-0 z-50}&gt; &lt;div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between"&gt; {/* Logo */} &lt;button onClick={() =&gt; { setCurrentPage('home'); setMobileMenuOpen(false); }} className="flex items-center gap-2 cursor-pointer" &gt; &lt;div className="w-10 h-10 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center font-black text-white text-lg"&gt; B &lt;/div&gt; &lt;span className={font-black text-xl hidden sm:inline ${textClass}}>Buildex</span>
+</button>
+
+{/* Desktop Nav */}
+<div className="hidden md:flex items-center gap-8">
+{navItems.map(item => (
+<button
+key={item.id}
+onClick={() => setCurrentPage(item.id)}
+className={font-semibold transition-colors${currentPage === item.id ? 'text-blue-500' : mutedClass} hover:text-blue-500`}
+>
+{item.label}
+</button>
+))}
+</div>
+
+{/* Right side */}
+<div className="flex items-center gap-4">
+<button
+onClick={() => setIsDark(!isDark)}
+className={p-2 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-slate-100'} hover:scale-110 transition-transform`}
+>
+{isDark ? <Sun size={20} /> : <Moon size={20} />}
+</button>
+
+{/* Mobile Menu Button */}
+<button
+onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+className="md:hidden"
+>
+{mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+</button>
+</div>
+</div>
+
+{/* Mobile Menu */}
+{mobileMenuOpen && (
+<div className={${isDark ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'} border-t md:hidden`}&gt; &lt;div className="p-4 space-y-2"&gt; {navItems.map(item =&gt; ( &lt;button key={item.id} onClick={() =&gt; { setCurrentPage(item.id); setMobileMenuOpen(false); }} className={`w-full text-left px-4 py-2 rounded-lg transition-colors $`{currentPage === item.id ? 'bg-blue-500 text-white' :${isDark ? 'hover:bg-slate-700' : 'hover:bg-slate-100'}}}
+>
+{item.label}
+</button>
+))}
+</div>
+</div>
+)}
+</nav>
+
+{/* Content */}
+<div className="pt-20">
+{currentPage === 'home' && renderHome()}
+{currentPage === 'careers' && renderCareers()}
+{currentPage === 'roadmaps' && renderRoadmaps()}
+{currentPage === 'jobs' && renderJobs()}
+{currentPage === 'portfolio' && renderPortfolio()}
+{currentPage === 'software' && renderSoftware()}
+{currentPage === 'community' && renderCommunity()}
+{currentPage === 'resources' && renderResources()}
+</div>
+
+{/* Footer */}
+<footer className={${isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'} border-t mt-20 py-12 px-4}&gt; &lt;div className="max-w-6xl mx-auto"&gt; &lt;div className="grid md:grid-cols-4 gap-8 mb-8"&gt; &lt;div&gt; &lt;h3 className={font-bold ${textClass} mb-3}>Buildex</h3>
+<p className={mutedClass}>The free platform for creative careers</p>
+</div>
+<div>
+<h4 className={font-semibold ${textClass} mb-3}&gt;Platform&lt;/h4&gt; &lt;ul className="space-y-2"&gt; {['Careers', 'Learning', 'Jobs', 'Community'].map(item =&gt; ( &lt;li key={item}&gt;&lt;a href="#" className={``${mutedClass} hover:text-blue-500 transition-colors}>{item}</a></li>
+))}
+</ul>
+</div>
+<div>
+<h4 className={font-semibold ${textClass} mb-3}&gt;Resources&lt;/h4&gt; &lt;ul className="space-y-2"&gt; {['Blog', 'Guides', 'Software', 'Portfolio'].map(item =&gt; ( &lt;li key={item}&gt;&lt;a href="#" className={``${mutedClass} hover:text-blue-500 transition-colors}>{item}</a></li>
+))}
+</ul>
+</div>
+<div>
+<h4 className={font-semibold ${textClass} mb-3}&gt;Connect&lt;/h4&gt; &lt;ul className="space-y-2"&gt; {['Twitter', 'Discord', 'LinkedIn', 'Email'].map(item =&gt; ( &lt;li key={item}&gt;&lt;a href="#" className={``${mutedClass} hover:text-blue-500 transition-colors}>{item}</a></li>
+))}
+</ul>
+</div>
+</div>
+<div className={border-t ${isDark ? 'border-slate-800' : 'border-slate-300'} pt-8 flex justify-between items-center}&gt; &lt;p className={mutedClass}&gt;© 2024 Buildex. All rights reserved.&lt;/p&gt; &lt;div className="flex gap-6"&gt; &lt;a href="#" className={``${mutedClass} hover:text-blue-500 transition-colors}>Privacy</a>
+<a href="#" className={${mutedClass} hover:text-blue-500 transition-colors}&gt;Terms&lt;/a&gt; &lt;a href="#" className={``${mutedClass} hover:text-blue-500 transition-colors}>Contact</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+);
+};
+
+export default Buildex;
